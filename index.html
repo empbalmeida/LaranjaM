@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laranja Mecânica</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#0b0d11; --surface:#13161d; --surface2:#191d27; --surface3:#1e2330;
+  --border:#252b38; --border2:#2e3848;
+  --text:#e6ecf6; --text2:#8994a8; --text3:#4e5a6e;
+  --accent:#f97316; --accent2:#fb923c; --accent-glow:rgba(249,115,22,0.18);
+  --green:#22c55e; --red:#ef4444; --yellow:#eab308; --blue:#60a5fa; --purple:#a78bfa;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg:#f5f3f0; --surface:#ffffff; --surface2:#f0ede8; --surface3:#e8e3db;
+  --border:#ddd8d0; --border2:#ccc6bc;
+  --text:#1a1612; --text2:#6b6055; --text3:#a09080;
+  --accent:#ea6c00; --accent2:#f97316; --accent-glow:rgba(234,108,0,0.12);
+  --green:#16a34a; --red:#dc2626; --yellow:#ca8a04; --blue:#2563eb; --purple:#7c3aed;
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Geist',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:background .3s,border .3s;}
+.logo-wrap{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 0 20px var(--accent-glow);}
+.logo-icon svg{width:20px;height:20px;fill:white;}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--text);}
+.logo-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;font-family:'DM Mono',monospace;margin-top:2px;}
+.nav-section{padding:12px 12px 4px;}
+.nav-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;padding:6px 8px 4px;font-family:'DM Mono',monospace;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13.5px;color:var(--text2);transition:all .15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;font-family:'Geist',sans-serif;font-weight:500;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-glow);color:var(--accent);}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;}
+.sidebar-footer{margin-top:auto;padding:16px;}
+.theme-toggle{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text2);border:1px solid var(--border);background:var(--surface2);width:100%;font-family:'Geist',sans-serif;transition:all .15s;}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;}
+
+/* MAIN */
+.main{margin-left:230px;min-height:100vh;}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,13,17,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;transition:background .3s,border .3s;}
+[data-theme="light"] .topbar{background:rgba(245,243,240,.9);}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* PAGES */
+.page{display:none;padding:26px;animation:fadeUp .2s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s;}
+.kpi:hover{border-color:var(--border2);box-shadow:var(--shadow);}
+.kpi-bar{position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-family:'DM Mono',monospace;margin-bottom:10px;}
+.kpi-val{font-family:'Syne',sans-serif;font-weight:700;font-size:24px;line-height:1;color:var(--text);}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:5px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;transition:background .3s,border .3s;}
+.card-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--text);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{text-align:left;padding:9px 14px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);font-family:'DM Mono',monospace;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--surface2);}
+td{padding:10px 14px;color:var(--text2);}
+td:first-child{color:var(--text);font-weight:500;}
+.mono{font-family:'DM Mono',monospace;font-size:12px;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:500;font-family:'DM Mono',monospace;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;}
+.b-pago,.b-ok,.b-presente{background:rgba(34,197,94,.12);color:var(--green);}
+.b-pago::before,.b-ok::before,.b-presente::before{background:var(--green);}
+.b-pendente,.b-falta{background:rgba(239,68,68,.12);color:var(--red);}
+.b-pendente::before,.b-falta::before{background:var(--red);}
+.b-aguardando{background:rgba(96,165,250,.12);color:var(--blue);}
+.b-aguardando::before{background:var(--blue);}
+.b-feriado,.b-palestra,.b-treinamento{background:rgba(167,139,250,.12);color:var(--purple);}
+.b-feriado::before,.b-palestra::before,.b-treinamento::before{background:var(--purple);}
+.b-cancelado{background:rgba(239,68,68,.12);color:var(--red);}
+.b-cancelado::before{background:var(--red);}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.fi{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;font-size:12.5px;font-family:'Geist',sans-serif;outline:none;transition:border .2s;min-width:140px;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--text3);}
+select.fi option{background:var(--surface2);}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;font-family:'Geist',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-o{background:var(--accent);color:#fff;}
+.btn-o:hover{background:var(--accent2);}
+.btn-g{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.btn-g:hover{color:var(--text);border-color:var(--border2);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:15px;width:680px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:26px;transform:scale(.96);transition:transform .2s;}
+.overlay.open .modal{transform:scale(1);}
+.modal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:22px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.flabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace;}
+.finput{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:12.5px;font-family:'Geist',sans-serif;outline:none;transition:border .2s;width:100%;}
+.finput:focus{border-color:var(--accent);}
+.finput::placeholder{color:var(--text3);}
+select.finput option{background:var(--surface2);}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:18px;border-top:1px solid var(--border);}
+
+/* BAR CHART */
+.bar-chart{padding:18px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-label{font-size:11.5px;color:var(--text2);width:72px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:7px;background:var(--surface3);border-radius:999px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.bar-val{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;width:80px;}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:20px;padding:18px;}
+.legend-item{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;color:var(--text2);}
+.ldot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.lval{margin-left:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--text);}
+
+/* PRESENÇA */
+.month-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+/* RESUMO MÊS */
+.rm-day{text-align:center;padding:6px 4px;font-size:10px;font-family:'DM Mono',monospace;min-width:34px;border-right:1px solid var(--border);color:var(--text3);white-space:nowrap;}
+.rm-day.weekend{color:var(--text3);background:var(--surface3);}
+.rm-cell{text-align:center;padding:5px 3px;font-size:11px;border-right:1px solid var(--border);cursor:default;}
+.rm-cell.p{color:var(--green);}
+.rm-cell.f{color:var(--red);}
+.rm-cell.h{color:var(--purple);}
+.rm-cell.e{color:var(--text3);}
+.rm-cell.t{color:var(--blue);}
+.rm-total{font-family:'DM Mono',monospace;font-size:11px;text-align:center;padding:5px 8px;border-right:1px solid var(--border);}
+.rm-pct{font-family:'DM Mono',monospace;font-size:11px;text-align:center;padding:5px 8px;font-weight:600;}
+.rm-name{padding:7px 14px;font-size:12px;font-weight:500;border-right:1px solid var(--border);white-space:nowrap;min-width:100px;}
+.rm-hd-stat{text-align:center;padding:6px 8px;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);border-right:1px solid var(--border);}
+.mtab{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all .15s;font-family:'Geist',sans-serif;}
+.mtab:hover{border-color:var(--accent);color:var(--accent);}
+.mtab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.week-block{background:var(--surface);border:1px solid var(--border);border-radius:13px;margin-bottom:14px;overflow:hidden;}
+.week-hd{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.week-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--accent);}
+.presence-cell{padding:8px 10px;text-align:center;font-size:11px;min-width:90px;border-right:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.presence-cell:last-child{border-right:none;}
+.presence-cell:hover{background:var(--surface2);}
+.day-hd{background:var(--surface2);font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;font-weight:500;}
+.prow td{border-right:1px solid var(--border);}
+.prow td:last-child{border-right:none;}
+.prow:hover{background:var(--surface2);}
+
+/* COMISSOES */
+.recv-bar{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.recv-bar:last-child{border-bottom:none;}
+.recv-month{font-size:12px;font-family:'DM Mono',monospace;color:var(--text2);width:80px;}
+.recv-track{flex:1;height:10px;background:var(--surface3);border-radius:999px;overflow:hidden;}
+.recv-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.recv-val{font-size:12px;font-family:'DM Mono',monospace;color:var(--accent);width:90px;text-align:right;}
+.recv-count{font-size:11px;color:var(--text3);width:60px;text-align:right;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:8px;font-size:12px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;font-family:'DM Mono',monospace;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+
+/* SECTION DIVIDER */
+.sh{margin-bottom:16px;}
+.sh-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--text);}
+.sh-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+
+.val-g{color:var(--green);}
+.val-o{color:var(--accent);}
+.val-r{color:var(--red);}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    </div>
+    <div class="logo-name">Laranja Mecânica</div>
+    <div class="logo-sub">Gestão de Vendas</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Principal</div>
+    <button class="nav-item active" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </button>
+    <button class="nav-item" onclick="nav('mensal')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Resumo Mensal
+    </button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Vendas</div>
+    <button class="nav-item" onclick="nav('adesionada')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Adesionada
+    </button>
+    <button class="nav-item" onclick="nav('linear')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>Linear
+    </button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Pessoal</div>
+    <button class="nav-item" onclick="nav('comissoes')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Minhas Comissões
+    </button>
+    <button class="nav-item" onclick="nav('presenca')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Lista de Presença
+    </button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Config</div>
+    <button class="nav-item" onclick="nav('cadastro')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Cadastros
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span id="theme-label">Modo Claro</span>
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="dot-live"></div>
+      <button class="btn btn-o" id="top-btn" onclick="openModal()">+ Nova Venda</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+      <!-- Clientes -->
+      <div class="kpi"><div class="kpi-bar" style="background:var(--accent)"></div>
+        <div class="kpi-label">Clientes</div>
+        <div style="display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap">
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">TOTAL</div><div class="kpi-val" id="kpi-cli">—</div></div>
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">ADES.</div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:18px;color:var(--accent)" id="kpi-cli-a">—</div></div>
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">LINEAR</div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:18px;color:var(--purple)" id="kpi-cli-l">—</div></div>
+        </div>
+        <div class="kpi-sub" id="kpi-cli-s" style="margin-top:8px"></div>
+      </div>
+      <!-- Volume -->
+      <div class="kpi"><div class="kpi-bar" style="background:var(--green)"></div>
+        <div class="kpi-label">Volume (R$)</div>
+        <div style="display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap">
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">TOTAL</div><div class="kpi-val val-g" id="kpi-vol">—</div></div>
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">ANUAL</div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:18px;color:var(--green)" id="kpi-vol-ano">—</div></div>
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">MÊS ATU.</div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:18px;color:var(--blue)" id="kpi-vol-mes">—</div></div>
+        </div>
+        <div class="kpi-sub" id="kpi-vol-s" style="margin-top:8px"></div>
+      </div>
+      <!-- Comissão + Ticket -->
+      <div class="kpi"><div class="kpi-bar" style="background:var(--blue)"></div>
+        <div class="kpi-label">Comissão &amp; Ticket</div>
+        <div style="display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap">
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">COM. TOTAL</div><div class="kpi-val" style="color:var(--blue)" id="kpi-com">—</div></div>
+          <div><div style="font-size:10px;color:var(--text3);font-family:DM Mono,monospace;margin-bottom:3px">TICKET MÉD.</div><div style="font-family:Syne,sans-serif;font-weight:700;font-size:18px;color:var(--purple)" id="kpi-tk">—</div></div>
+        </div>
+        <div class="kpi-sub" id="kpi-com-s" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Volume por Vendedor</div>
+          <select class="fi" style="min-width:100px;padding:4px 8px;font-size:11px" onchange="renderBarVend(this.value)"><option value="total">Total</option><option value="ades">Adesionada</option><option value="linear">Linear</option></select>
+        </div>
+        <div id="bar-vend" class="bar-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Status das Vendas</div></div>
+        <div class="donut-wrap"><svg width="110" height="110" id="donut-svg"></svg><div id="donut-leg" style="flex:1"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Últimas Vendas</div><span id="ult-ct" style="font-size:11px;color:var(--text3)"></span></div>
+      <div class="tbl-wrap"><table id="tbl-ult"><thead><tr><th>Vendedor</th><th>Cliente</th><th>Tipo</th><th>Tabela</th><th>Valor Líq.</th><th>Comissão</th><th>Data</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- RESUMO MENSAL -->
+  <div class="page" id="page-mensal">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-hd"><div class="card-title">Total Mensal Geral</div></div>
+      <div class="tbl-wrap"><table id="tbl-men"><thead><tr><th>Mês/Ano</th><th>Adesionada (R$)</th><th>Linear (R$)</th><th>Total (R$)</th><th>Com. Vendas (R$)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Detalhamento por Vendedor</div></div>
+      <div class="tbl-wrap" id="men-vend-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ADESIONADA -->
+  <div class="page" id="page-adesionada">
+    <div class="filters">
+      <input class="fi" placeholder="Buscar cliente…" oninput="filterAdes()" id="fa-txt">
+      <select class="fi" onchange="filterAdes()" id="fa-vend"><option value="">Todos vendedores</option></select>
+      <select class="fi" onchange="filterAdes()" id="fa-stat"><option value="">Todos status</option><option>Pago</option><option>Pendente</option><option>Aguardando</option><option>Cancelado</option></select>
+      <button class="btn btn-o" onclick="openModal('ades')">+ Adesionada</button>
+    </div>
+    <div class="card"><div class="card-hd"><div class="card-title">Vendas Adesionadas</div><span id="a-ct" style="font-size:11px;color:var(--text3)"></span></div>
+    <div class="tbl-wrap"><table id="tbl-ades"><thead><tr><th>Vendedor</th><th>Cliente</th><th>Contrato</th><th>Tabela</th><th>Bruto</th><th>Líquido</th><th>% Com.</th><th>Com. (R$)</th><th>Data Contrato</th><th>Data Pagto.</th><th>Status</th><th>Obs.</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- LINEAR -->
+  <div class="page" id="page-linear">
+    <div class="filters">
+      <input class="fi" placeholder="Buscar cliente…" oninput="filterLin()" id="fl-txt">
+      <select class="fi" onchange="filterLin()" id="fl-vend"><option value="">Todos vendedores</option></select>
+      <select class="fi" onchange="filterLin()" id="fl-stat"><option value="">Todos status</option><option>Pago</option><option>Pendente</option><option>Aguardando</option><option>Cancelado</option></select>
+      <button class="btn btn-o" onclick="openModal('lin')">+ Linear</button>
+    </div>
+    <div class="card"><div class="card-hd"><div class="card-title">Vendas Lineares</div><span id="l-ct" style="font-size:11px;color:var(--text3)"></span></div>
+    <div class="tbl-wrap"><table id="tbl-lin"><thead><tr><th>Vendedor</th><th>Cliente</th><th>Contrato</th><th>Tabela</th><th>Bruto</th><th>Líquido</th><th>%M1</th><th>Com.M1</th><th>%M2</th><th>Com.M2</th><th>%M3</th><th>Com.M3</th><th>Data</th><th>Status</th><th>Obs.</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- COMISSÕES -->
+  <div class="page" id="page-comissoes">
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><div class="kpi-bar" style="background:var(--accent)"></div><div class="kpi-label">Total Vendido Bruto</div><div class="kpi-val val-o">R$ 2.455.000</div><div class="kpi-sub">10 vendas registradas</div></div>
+      <div class="kpi"><div class="kpi-bar" style="background:var(--green)"></div><div class="kpi-label">Total Vendido Líquido</div><div class="kpi-val val-g">R$ 1.754.500</div><div class="kpi-sub">Carteira líquida</div></div>
+      <div class="kpi"><div class="kpi-bar" style="background:var(--blue)"></div><div class="kpi-label">Total Comissões</div><div class="kpi-val" style="color:var(--blue)">R$ 6.852</div><div class="kpi-sub">A receber</div></div>
+      <div class="kpi"><div class="kpi-bar" style="background:var(--purple)"></div><div class="kpi-label">Próx. 12 meses</div><div class="kpi-val" style="color:var(--purple)">R$ 6.722</div><div class="kpi-sub">Programado</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Recebimentos Programados</div></div>
+        <div style="padding:14px 18px" id="recv-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Minhas Vendas — Comissões</div><button class="btn btn-o" style="font-size:11px;padding:5px 10px" onclick="openModal('com')">+ Nova Venda</button></div>
+        <div class="tbl-wrap"><table id="tbl-com"><thead><tr><th>N</th><th>Cliente</th><th>Data</th><th>Bruto</th><th>Líquido</th><th>Com. Total</th><th>%M1</th><th>%M2</th><th>%M3</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Parcelas Detalhadas por Mês</div></div>
+      <div class="tbl-wrap"><table id="tbl-parc"><thead><tr><th>Mês Recebimento</th><th>Cliente</th><th>Valor (R$)</th><th>Parcela</th><th>Mês da Venda</th><th>Com. Total (R$)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PRESENÇA -->
+  <div class="page" id="page-presenca">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="sh"><div class="sh-title">Lista de Presença</div><div class="sh-sub">Controle semanal da equipe</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-g" onclick="openModal('week')">+ Nova Semana</button>
+        <button class="btn btn-o" onclick="openModal('pres')">+ Registrar Presença</button>
+      </div>
+    </div>
+    <div class="month-tabs" id="month-tabs"></div>
+
+    <!-- RESUMO MENSAL -->
+    <div class="card" style="margin-bottom:16px" id="resumo-mes-card">
+      <div class="card-hd">
+        <div class="card-title" id="resumo-mes-title">Resumo do Mês</div>
+        <button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="toggleResumo()">
+          <span id="resumo-toggle-label">▲ Ocultar</span>
+        </button>
+      </div>
+      <div id="resumo-mes-body">
+        <div class="tbl-wrap">
+          <table id="tbl-resumo-mes">
+            <thead id="tbl-resumo-head"></thead>
+            <tbody id="tbl-resumo-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="presenca-content"></div>
+  </div>
+
+  <!-- CADASTRO -->
+  <div class="page" id="page-cadastro">
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="card"><div class="card-hd"><div class="card-title">Vendedores</div><button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="openModal('vend')">+ Novo</button></div>
+      <div class="tbl-wrap"><table id="tbl-vend"><thead><tr><th>Nome</th><th>Supervisor</th><th>%Ades</th><th>%Lin</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><div class="card-hd"><div class="card-title">Status de Venda</div><button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="openModal('stat')">+ Novo</button></div>
+      <div class="tbl-wrap"><table id="tbl-stat"><thead><tr><th>Status</th><th>Cor</th><th>Descrição</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-hd"><div class="card-title">Tabelas / Planos</div><button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="openModal('tab')">+ Nova</button></div>
+      <div class="tbl-wrap"><table id="tbl-tab"><thead><tr><th>Tabela</th><th>% Comissão</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><div class="card-hd"><div class="card-title">Supervisores</div><button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="openModal('sup')">+ Novo</button></div>
+      <div class="tbl-wrap"><table id="tbl-sup"><thead><tr><th>Nome</th><th>%Ades</th><th>%Lin</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-sub" id="m-sub"></div>
+    <div class="fgrid" id="m-form"></div>
+    <div class="mfoot"><button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-o" id="m-save" onclick="saveModal()">Salvar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════ DATA ════════════════════════════════════════
+let DB = {
+  vendedores:[
+    {nome:'Beatriz',supervisor:'',pct_ades:0,pct_lin:0},
+    {nome:'Rafael',supervisor:'Beatriz',pct_ades:0,pct_lin:0},
+    {nome:'Isaac',supervisor:'Beatriz',pct_ades:0,pct_lin:0},
+    {nome:'Julia',supervisor:'',pct_ades:0,pct_lin:0},
+  ],
+  supervisores:[{nome:'Beatriz Almeida',pct_ades:0.001,pct_lin:0.001}],
+  statusList:[
+    {nome:'Pago',cor:'#22c55e',desc:'Pagamento confirmado'},
+    {nome:'Pendente',cor:'#eab308',desc:'Aguardando pagamento'},
+    {nome:'Aguardando',cor:'#60a5fa',desc:'Em análise / sem ação'},
+    {nome:'Cancelado',cor:'#ef4444',desc:'Contrato cancelado'},
+  ],
+  tabelas:[
+    {nome:'VIP 7 C/3',pct:0.009},{nome:'VIP 7 C/2',pct:0.008},{nome:'VIP 7 C/1',pct:0.007},{nome:'VIP 7 C/0',pct:0.006},
+    {nome:'RODO 50%',pct:0},{nome:'RODO 30%',pct:0},{nome:'TABELINHA ESTENDIDO',pct:0.001},{nome:'SELEC ESTENDIDO MAIS POR MENOS 50%',pct:0.003},
+  ],
+  adesionada:[
+    {vendedor:'Rafael',cliente:'Fátima',telefone:'',contrato:'',data_contrato:'2026-01-17',data_pagamento:'2026-01-17',tabela:'VIP 7 C/0',valor_bruto:225363.7,valor_liq:225363.7,pct_com:0.006,com_rs:1352.18,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Rafael',cliente:'JOSÉ',telefone:'',contrato:'',data_contrato:'2026-01-16',data_pagamento:'2026-01-16',tabela:'VIP 7 C/0',valor_bruto:213502.45,valor_liq:213502.45,pct_com:0.006,com_rs:1281.01,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Julia',cliente:'Maria de Lourdes',telefone:'',contrato:'',data_contrato:'2026-01-08',data_pagamento:'2026-01-08',tabela:'VIP 7 C/0',valor_bruto:250000,valor_liq:250000,pct_com:0.006,com_rs:1500,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Isaac',cliente:'Valbertina',telefone:'87988191480',contrato:'',data_contrato:'2026-02-14',data_pagamento:'2026-02-14',tabela:'VIP 7 C/3',valor_bruto:174827.79,valor_liq:174827.79,pct_com:0.009,com_rs:1573.45,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Rafael',cliente:'Rodrigo',telefone:'',contrato:'',data_contrato:'2026-03-09',data_pagamento:'2026-03-09',tabela:'VIP 7 C/2',valor_bruto:142364.96,valor_liq:142364.96,pct_com:0.008,com_rs:1138.92,status:'Pendente',obs:'verificar tabela'},
+    {vendedor:'Rafael',cliente:'Itala',telefone:'',contrato:'',data_contrato:'2026-03-17',data_pagamento:'2026-03-17',tabela:'VIP 7 C/3',valor_bruto:186482.98,valor_liq:186482.98,pct_com:0.009,com_rs:1678.35,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Rafael',cliente:'Tharly',telefone:'',contrato:'',data_contrato:'2026-03-30',data_pagamento:'2026-03-30',tabela:'VIP 7 C/3',valor_bruto:300000,valor_liq:300000,pct_com:0.009,com_rs:2700,status:'Pago',obs:'PROMOVE'},
+    {vendedor:'Isaac',cliente:'Pedro',telefone:'87981629765',contrato:'',data_contrato:'2026-03-17',data_pagamento:'2026-03-17',tabela:'VIP 7 C/2',valor_bruto:225363.75,valor_liq:225363.75,pct_com:0.008,com_rs:1802.91,status:'Pago',obs:''},
+  ],
+  linear:[
+    {vendedor:'Beatriz',cliente:'Leandro dos Santos',telefone:'74991000534',contrato:'2051484954',data_contrato:'2026-01-02',data_pagamento:'2026-01-02',tabela:'RODO 50%',valor_bruto:200000,valor_liq:100000,pct_m1:0,com_m1:0,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'Aguardando',obs:'Querendo cancelar'},
+    {vendedor:'Beatriz',cliente:'Atlas Caua da Silva Gois',telefone:'87991068955',contrato:'2051488489',data_contrato:'2026-01-17',data_pagamento:'2026-01-17',tabela:'RODO 30%',valor_bruto:210000,valor_liq:147000,pct_m1:0,com_m1:0,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'',obs:''},
+    {vendedor:'Beatriz',cliente:'Kleber Kalazan Pereira',telefone:'87991227061',contrato:'2051489244',data_contrato:'2026-01-22',data_pagamento:'2026-01-22',tabela:'RODO 30%',valor_bruto:270000,valor_liq:189000,pct_m1:0,com_m1:0,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'Pendente',obs:'Parcela não está em dia'},
+    {vendedor:'Beatriz',cliente:'Maria Aparecida',telefone:'87991615586',contrato:'2051489472',data_contrato:'2026-01-24',data_pagamento:'2026-01-24',tabela:'RODO 50%',valor_bruto:220000,valor_liq:110000,pct_m1:0,com_m1:0,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'Pendente',obs:'Cancelado na segunda parcela'},
+    {vendedor:'Beatriz',cliente:'Gilmar Nonato dos Santos',telefone:'87991966850',contrato:'2051490798',data_contrato:'2026-01-31',data_pagamento:'2026-01-31',tabela:'RODO 30%',valor_bruto:125000,valor_liq:87500,pct_m1:0,com_m1:0,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'',obs:''},
+    {vendedor:'Beatriz',cliente:'Uelinton dos Santos Ferreira',telefone:'87981016307',contrato:'9730389',data_contrato:'2026-02-28',data_pagamento:'2026-02-28',tabela:'TABELINHA ESTENDIDO',valor_bruto:130000,valor_liq:130000,pct_m1:0.001,com_m1:130,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'',obs:''},
+    {vendedor:'Isaac',cliente:'Mauricio Jose de Lima',telefone:'89994601036',contrato:'9685202',data_contrato:'2026-02-19',data_pagamento:'2026-02-19',tabela:'',valor_bruto:90000,valor_liq:90000,pct_m1:0.001,com_m1:90,pct_m2:0,com_m2:0,pct_m3:0,com_m3:0,status:'',obs:''},
+    {vendedor:'Beatriz',cliente:'Noelma Ribeiro dos Santos',telefone:'74981555015',contrato:'2051498731',data_contrato:'2026-03-18',data_pagamento:'2026-03-18',tabela:'RODO 30%',valor_bruto:280000,valor_liq:196000,pct_m1:0.005,com_m1:980,pct_m2:0.003,com_m2:588,pct_m3:0.0015,com_m3:294,status:'',obs:''},
+    {vendedor:'Beatriz',cliente:'Midian',telefone:'71989351245',contrato:'9765103',data_contrato:'2026-03-24',data_pagamento:'2026-03-24',tabela:'SELEC ESTENDIDO MAIS POR MENOS 50%',valor_bruto:540000,valor_liq:540000,pct_m1:0.003,com_m1:1620,pct_m2:0.003,com_m2:1620,pct_m3:0.003,com_m3:1620,status:'Pendente',obs:''},
+    {vendedor:'Isaac',cliente:'Alan Abrahao de Melo Mendes',telefone:'74999409264',contrato:'9760419',data_contrato:'2026-03-20',data_pagamento:'2026-03-20',tabela:'SELEC ESTENDIDO MAIS POR MENOS 50%',valor_bruto:240000,valor_liq:240000,pct_m1:0.003,com_m1:720,pct_m2:0.003,com_m2:720,pct_m3:0.003,com_m3:720,status:'',obs:''},
+    {vendedor:'Isaac',cliente:'Genidete Souza Lima',telefone:'87988691145',contrato:'2051500322',data_contrato:'2026-03-26',data_pagamento:'2026-03-26',tabela:'RODO 50%',valor_bruto:200000,valor_liq:100000,pct_m1:0.005,com_m1:500,pct_m2:0.003,com_m2:300,pct_m3:0.0015,com_m3:150,status:'',obs:''},
+    {vendedor:'Isaac',cliente:'Fabio Miranda Santana',telefone:'87996384122',contrato:'9776576',data_contrato:'2026-03-27',data_pagamento:'2026-03-27',tabela:'SELEC ESTENDIDO MAIS POR MENOS 50%',valor_bruto:220000,valor_liq:220000,pct_m1:0.003,com_m1:660,pct_m2:0.003,com_m2:660,pct_m3:0.003,com_m3:660,status:'',obs:''},
+    {vendedor:'Rafael',cliente:'Silvo Oliveira Silva',telefone:'',contrato:'2051499319',data_contrato:'2026-03-20',data_pagamento:'2026-03-20',tabela:'RODO 50%',valor_bruto:250000,valor_liq:125000,pct_m1:0.005,com_m1:625,pct_m2:0.003,com_m2:375,pct_m3:0.0015,com_m3:187.5,status:'',obs:''},
+    {vendedor:'Rafael',cliente:'Mauricia Ivete da Silva',telefone:'',contrato:'9764217',data_contrato:'2026-03-23',data_pagamento:'2026-03-23',tabela:'SELEC ESTENDIDO MAIS POR MENOS 50%',valor_bruto:220000,valor_liq:220000,pct_m1:0.003,com_m1:660,pct_m2:0.003,com_m2:660,pct_m3:0.003,com_m3:660,status:'',obs:'MARCONE FECHOU'},
+    {vendedor:'Rafael',cliente:'Lucilene Tavares da Costa',telefone:'',contrato:'2051500285',data_contrato:'2026-03-26',data_pagamento:'2026-03-26',tabela:'RODO 50%',valor_bruto:250000,valor_liq:125000,pct_m1:0.005,com_m1:625,pct_m2:0.003,com_m2:375,pct_m3:0.0015,com_m3:187.5,status:'',obs:''},
+    {vendedor:'Rafael',cliente:'Valmira Santos Torres Amorim',telefone:'',contrato:'2051500443',data_contrato:'2026-03-26',data_pagamento:'2026-03-26',tabela:'RODO 50%',valor_bruto:250000,valor_liq:125000,pct_m1:0.005,com_m1:625,pct_m2:0.003,com_m2:375,pct_m3:0.0015,com_m3:187.5,status:'',obs:''},
+    {vendedor:'Rafael',cliente:'Aurelio Araripe dos Santos',telefone:'',contrato:'2051500858',data_contrato:'2026-03-28',data_pagamento:'2026-03-30',tabela:'RODO 50%',valor_bruto:200000,valor_liq:100000,pct_m1:0.005,com_m1:500,pct_m2:0.003,com_m2:300,pct_m3:0.0015,com_m3:150,status:'',obs:''},
+  ],
+  // Minhas Comissões (Beatriz - arquivo minhas_comissoes.xlsx)
+  minhasVendas:[
+    {n:1,cliente:'Vinicius',data:'2025-12-23',bruto:250000,liq:125000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:2,cliente:'Gabriel',data:'2025-12-29',bruto:230000,liq:130000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:3,cliente:'Leandro',data:'2026-01-02',bruto:200000,liq:100000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:4,cliente:'Atlas Caua',data:'2026-01-17',bruto:210000,liq:147000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:5,cliente:'Kleber',data:'2026-01-22',bruto:270000,liq:189000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:6,cliente:'Maria Aparecida',data:'2026-01-24',bruto:220000,liq:110000,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:7,cliente:'Gilmar',data:'2026-01-31',bruto:125000,liq:87500,com:0,p1:0,p2:0,p3:0,status:'PENDENTE'},
+    {n:8,cliente:'Ueliton',data:'2026-02-28',bruto:130000,liq:130000,com:130,p1:0.001,p2:0,p3:0,status:'OK'},
+    {n:9,cliente:'Noelma',data:'2026-03-18',bruto:280000,liq:196000,com:1862,p1:0.005,p2:0.003,p3:0.0015,status:'OK'},
+    {n:10,cliente:'Midian',data:'2026-03-24',bruto:540000,liq:540000,com:4860,p1:0.003,p2:0.003,p3:0.003,status:'OK'},
+  ],
+  parcelas:[
+    {mes:'abr/2026',cliente:'Leandro',valor:0,parcela:'3a Parcela',mes_venda:'jan/2026',com_total:0},
+    {mes:'abr/2026',cliente:'Atlas Caua',valor:0,parcela:'3a Parcela',mes_venda:'jan/2026',com_total:0},
+    {mes:'abr/2026',cliente:'Kleber',valor:0,parcela:'3a Parcela',mes_venda:'jan/2026',com_total:0},
+    {mes:'abr/2026',cliente:'Maria Aparecida',valor:0,parcela:'3a Parcela',mes_venda:'jan/2026',com_total:0},
+    {mes:'abr/2026',cliente:'Gilmar',valor:0,parcela:'3a Parcela',mes_venda:'jan/2026',com_total:0},
+    {mes:'abr/2026',cliente:'Ueliton',valor:0,parcela:'2a Parcela',mes_venda:'fev/2026',com_total:130},
+    {mes:'abr/2026',cliente:'Noelma',valor:980,parcela:'1a Parcela',mes_venda:'mar/2026',com_total:1862},
+    {mes:'abr/2026',cliente:'Midian',valor:1620,parcela:'1a Parcela',mes_venda:'mar/2026',com_total:4860},
+    {mes:'mai/2026',cliente:'Ueliton',valor:0,parcela:'3a Parcela',mes_venda:'fev/2026',com_total:130},
+    {mes:'mai/2026',cliente:'Noelma',valor:588,parcela:'2a Parcela',mes_venda:'mar/2026',com_total:1862},
+    {mes:'mai/2026',cliente:'Midian',valor:1620,parcela:'2a Parcela',mes_venda:'mar/2026',com_total:4860},
+    {mes:'jun/2026',cliente:'Noelma',valor:294,parcela:'3a Parcela',mes_venda:'mar/2026',com_total:1862},
+    {mes:'jun/2026',cliente:'Midian',valor:1620,parcela:'3a Parcela',mes_venda:'mar/2026',com_total:4860},
+  ],
+  recebimentos:[
+    {mes:'abr/2026',total:2600,parcelas:2},
+    {mes:'mai/2026',total:2208,parcelas:2},
+    {mes:'jun/2026',total:1914,parcelas:2},
+    {mes:'jul/2026',total:0,parcelas:0},{mes:'ago/2026',total:0,parcelas:0},{mes:'set/2026',total:0,parcelas:0},
+    {mes:'out/2026',total:0,parcelas:0},{mes:'nov/2026',total:0,parcelas:0},{mes:'dez/2026',total:0,parcelas:0},
+  ],
+  // Presença — estruturada por mês > semanas > dias > pessoas
+  presenca: buildPresenca()
+};
+
+function buildPresenca() {
+  const P = {};
+  const addWeek = (mes, titulo, dias, membros) => {
+    if(!P[mes]) P[mes]={titulo:mes,semanas:[]};
+    P[mes].semanas.push({titulo,dias,membros});
+  };
+
+  // OUTUBRO 2025
+  addWeek('Outubro/2025','06 a 11/10',['seg 06/10','ter 07/10','qua 08/10','qui 09/10','sex 10/10','sáb 11/10'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Palestra','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','FALTA','PRESENTE','PRESENTE','Palestra','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Palestra','PRESENTE'],
+    Iris:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Palestra','PRESENTE'],
+    Sandra:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Palestra','PRESENTE'],
+  });
+  addWeek('Outubro/2025','13 a 18/10',['seg 13/10','ter 14/10','qua 15/10','qui 16/10','sex 17/10','sáb 18/10'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','FALTA','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Iris:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Sandra:['PRESENTE','PRESENTE','PRESENTE','','',''],
+  });
+  addWeek('Outubro/2025','20 a 25/10',['seg 20/10','ter 21/10','qua 22/10','qui 23/10','sex 24/10','sáb 25/10'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Iris:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Outubro/2025','27/10 a 01/11',['seg 27/10','ter 28/10','qua 29/10','qui 30/10','sex 31/10','sáb 01/11'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Iris:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA'],
+  });
+
+  // NOVEMBRO 2025
+  addWeek('Novembro/2025','03 a 08/11',['seg 03/11','ter 04/11','qua 05/11','qui 06/11','sex 07/11','sáb 08/11'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Novembro/2025','10 a 15/11',['seg 10/11','ter 11/11','qua 12/11','qui 13/11','sex 14/11','sáb 15/11'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','FALTA','PRESENTE','PRESENTE'],
+  });
+  addWeek('Novembro/2025','17 a 22/11',['seg 17/11','ter 18/11','qua 19/11','qui 20/11','sex 21/11','sáb 22/11'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Novembro/2025','24 a 29/11',['seg 24/11','ter 25/11','qua 26/11','qui 27/11','sex 28/11','sáb 29/11'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+
+  // DEZEMBRO 2025
+  addWeek('Dezembro/2025','01 a 06/12',['seg 01/12','ter 02/12','qua 03/12','qui 04/12','sex 05/12','sáb 06/12'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Dezembro/2025','08 a 13/12',['seg 08/12','ter 09/12','qua 10/12','qui 11/12','sex 12/12','sáb 13/12'],{
+    Beatriz:['PRESENTE','FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isla:['PRESENTE','PRESENTE','','','',''],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Dezembro/2025','15 a 20/12',['seg 15/12','ter 16/12','qua 17/12','qui 18/12','sex 19/12','sáb 20/12'],{
+    Beatriz:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Dezembro/2025','22 a 27/12',['seg 22/12','ter 23/12','qua 24/12','qui 25/12','sex 26/12','sáb 27/12'],{
+    Beatriz:['PRESENTE','PRESENTE','FALTA','FERIADO','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','FERIADO','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','FERIADO','PRESENTE','PRESENTE'],
+  });
+  addWeek('Dezembro/2025','29 a 31/12',['seg 29/12','ter 30/12','qua 31/12'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE'],
+  });
+
+  // JANEIRO 2026
+  addWeek('Janeiro/2026','01 a 03/01',['qui 01/01','sex 02/01','sáb 03/01'],{
+    Beatriz:['FALTA','FALTA','FALTA'],
+    Rafael:['FALTA','FALTA','FALTA'],
+    Julia:['FALTA','FALTA','FALTA'],
+  });
+  addWeek('Janeiro/2026','05 a 10/01',['seg 05/01','ter 06/01','qua 07/01','qui 08/01','sex 09/01','sáb 10/01'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Janeiro/2026','12 a 17/01',['seg 12/01','ter 13/01','qua 14/01','qui 15/01','sex 16/01','sáb 17/01'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Julia:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Janeiro/2026','19 a 24/01',['seg 19/01','ter 20/01','qua 21/01','qui 22/01','sex 23/01','sáb 24/01'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Janeiro/2026','26 a 31/01',['seg 26/01','ter 27/01','qua 28/01','qui 29/01','sex 30/01','sáb 31/01'],{
+    Beatriz:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+
+  // FEVEREIRO 2026
+  addWeek('Fevereiro/2026','02 a 07/02',['seg 02/02','ter 03/02','qua 04/02','qui 05/02','sex 06/02','sáb 07/02'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Fevereiro/2026','09 a 14/02',['seg 09/02','ter 10/02','qua 11/02','qui 12/02','sex 13/02','sáb 14/02'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Fevereiro/2026','16 a 21/02',['seg 16/02','ter 17/02','qua 18/02','qui 19/02','sex 20/02','sáb 21/02'],{
+    Beatriz:['FERIADO','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['FERIADO','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['FERIADO','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Fevereiro/2026','23 a 28/02',['seg 23/02','ter 24/02','qua 25/02','qui 26/02','sex 27/02','sáb 28/02'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','FALTA','PRESENTE','PRESENTE','PRESENTE'],
+  });
+
+  // MARÇO 2026
+  addWeek('Março/2026','02 a 07/03',['seg 02/03','ter 03/03','qua 04/03','qui 05/03','sex 06/03','sáb 07/03'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Treinamento','Treinamento'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Treinamento','Treinamento'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','Treinamento','Treinamento'],
+  });
+  addWeek('Março/2026','09 a 14/03',['seg 09/03','ter 10/03','qua 11/03','qui 12/03','sex 13/03','sáb 14/03'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA','PRESENTE'],
+  });
+  addWeek('Março/2026','16 a 21/03',['seg 16/03','ter 17/03','qua 18/03','qui 19/03','sex 20/03','sáb 21/03'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','FALTA'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Março/2026','23 a 28/03',['seg 23/03','ter 24/03','qua 25/03','qui 26/03','sex 27/03','sáb 28/03'],{
+    Beatriz:['FALTA','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+    Isaac:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE','PRESENTE'],
+  });
+  addWeek('Março/2026','30 a 31/03',['seg 30/03','ter 31/03'],{
+    Beatriz:['PRESENTE','PRESENTE'],
+    Rafael:['PRESENTE','PRESENTE'],
+    Isaac:['FALTA','PRESENTE'],
+  });
+
+  // ABRIL 2026
+  addWeek('Abril/2026','30/03 a 04/04',['seg 30/03','ter 31/03','qua 01/04','qui 02/04','sex 03/04','sáb 04/04'],{
+    Beatriz:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','FERIADO','FERIADO'],
+    Rafael:['PRESENTE','PRESENTE','PRESENTE','PRESENTE','FERIADO','FERIADO'],
+    Isaac:['FALTA','PRESENTE','PRESENTE','PRESENTE','FERIADO','FERIADO'],
+  });
+  addWeek('Abril/2026','06 a 11/04',['seg 06/04','ter 07/04','qua 08/04','qui 09/04','sex 10/04','sáb 11/04'],{
+    Beatriz:['PRESENTE','','','','',''],
+    Rafael:['PRESENTE','','','','',''],
+    Isaac:['PRESENTE','','','','',''],
+  });
+  addWeek('Abril/2026','13 a 18/04',['seg 13/04','ter 14/04','qua 15/04','qui 16/04','sex 17/04','sáb 18/04'],{
+    Beatriz:['','','','','',''],
+    Rafael:['','','','','',''],
+    Isaac:['','','','','',''],
+  });
+  addWeek('Abril/2026','20 a 25/04',['seg 20/04','ter 21/04','qua 22/04','qui 23/04','sex 24/04','sáb 25/04'],{
+    Beatriz:['','','','','',''],
+    Rafael:['','','','','',''],
+    Isaac:['','','','','',''],
+  });
+  addWeek('Abril/2026','27 a 30/04',['seg 27/04','ter 28/04','qua 29/04','qui 30/04'],{
+    Beatriz:['','','',''],
+    Rafael:['','','',''],
+    Isaac:['','','',''],
+  });
+
+  // MESES RESTANTES 2026 (Maio a Dezembro) — semanas geradas automaticamente
+  const restMonths = [
+    {nome:'Maio/2026', ano:2026, mes:5},
+    {nome:'Junho/2026', ano:2026, mes:6},
+    {nome:'Julho/2026', ano:2026, mes:7},
+    {nome:'Agosto/2026', ano:2026, mes:8},
+    {nome:'Setembro/2026', ano:2026, mes:9},
+    {nome:'Outubro/2026', ano:2026, mes:10},
+    {nome:'Novembro/2026', ano:2026, mes:11},
+    {nome:'Dezembro/2026', ano:2026, mes:12},
+  ];
+  const defaultMembers = ['Beatriz','Rafael','Isaac'];
+  const dayNames = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const shortMon = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  restMonths.forEach(({nome,ano,mes})=>{
+    if(!P[nome]) P[nome]={titulo:nome,semanas:[]};
+    const firstDay = new Date(ano,mes-1,1);
+    const lastDay = new Date(ano,mes,0).getDate();
+    // Generate weekly blocks Mon–Sat
+    let d = new Date(firstDay);
+    // Go to first Monday of or before first day
+    while(d.getDay()!==1) { if(d.getDate()===1) { d.setDate(d.getDate()-d.getDay()+1); break; } d.setDate(d.getDate()-1); }
+    if(d.getDate()>15) d=new Date(ano,mes-1,1);
+    while(d.getMonth()<=mes-1 && d.getFullYear()<=ano){
+      const weekDays=[];
+      for(let i=0;i<6;i++){
+        const dd=new Date(d); dd.setDate(d.getDate()+i);
+        if(dd.getMonth()+1===mes || (i===0&&dd.getDate()>20)){
+          const dn=dayNames[dd.getDay()];
+          const dt=String(dd.getDate()).padStart(2,'0')+'/'+String(mes).padStart(2,'0');
+          weekDays.push(dn+' '+dt);
+        }
+      }
+      if(weekDays.length>0){
+        const tit=weekDays[0].split(' ')[1]+' a '+weekDays[weekDays.length-1].split(' ')[1];
+        const membs={};
+        defaultMembers.forEach(m=>{ membs[m]=weekDays.map(()=>''); });
+        P[nome].semanas.push({titulo:tit,dias:weekDays,membros:membs});
+      }
+      d.setDate(d.getDate()+7);
+      if(d.getMonth()+1>mes&&d.getFullYear()>=ano) break;
+    }
+  });
+
+  return P;
+}
+
+// ═══════════════════════════════ UTILS ═══════════════════════════════════════
+const fmt=v=>v?'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const fmtK=v=>{if(!v)return'—';if(v>=1e6)return'R$ '+(v/1e6).toFixed(2).replace('.',',')+' M';if(v>=1e3)return'R$ '+(v/1e3).toFixed(0)+' K';return fmt(v);};
+const fmtP=v=>v?(v*100).toFixed(2).replace('.',',')+' %':'—';
+const fmtD=s=>s?s.split('-').reverse().join('/'):'—';
+
+function badge(s){
+  if(!s||s.trim()==='')return'<span style="color:var(--text3);font-size:11px">—</span>';
+  const n=s.toUpperCase().trim();
+  if(n.startsWith('PRESENTE')||n.startsWith('PRESEN'))return`<span class="badge b-presente">✓ Presente</span>`;
+  if(n.startsWith('FALTA'))return`<span class="badge b-falta">✗ Falta</span>`;
+  if(n==='FERIADO')return`<span class="badge b-feriado">Feriado</span>`;
+  if(n==='PALESTRA')return`<span class="badge b-palestra">Palestra</span>`;
+  if(n.startsWith('TREINAMENTO'))return`<span class="badge b-treinamento">Treinamento</span>`;
+  if(n==='PAGO'||n==='OK')return`<span class="badge b-pago">${s}</span>`;
+  if(n==='PENDENTE')return`<span class="badge b-pendente">${s}</span>`;
+  if(n==='AGUARDANDO')return`<span class="badge b-aguardando">${s}</span>`;
+  if(n==='CANCELADO')return`<span class="badge b-cancelado">${s}</span>`;
+  return`<span class="badge b-presente">${s}</span>`;
+}
+
+function vendedores(){const s=new Set();DB.adesionada.forEach(r=>s.add(r.vendedor));DB.linear.forEach(r=>s.add(r.vendedor));return[...s].filter(Boolean).sort();}
+function stats(){
+  const ok=r=>r.status!=='Cancelado';
+  const a=DB.adesionada.filter(ok),l=DB.linear.filter(ok);
+  const va=a.reduce((s,r)=>s+r.valor_liq,0),vl=l.reduce((s,r)=>s+r.valor_liq,0);
+  const ca=a.reduce((s,r)=>s+r.com_rs,0),cl=l.reduce((s,r)=>s+(r.com_m1+r.com_m2+r.com_m3),0);
+  const n=DB.adesionada.length+DB.linear.length;
+  return{va,vl,ca,cl,n,tot:va+vl,com:ca+cl,tk:n?(va+vl)/n:0};
+}
+
+// ═══════════════════════════════ NAVIGATE ════════════════════════════════════
+const TITLES={dashboard:'Dashboard',mensal:'Resumo Mensal',adesionada:'Venda Adesionada',linear:'Venda Linear',comissoes:'Minhas Comissões',presenca:'Lista de Presença',cadastro:'Cadastros'};
+let activePage='dashboard';
+function nav(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>{if(x.getAttribute('onclick')?.includes("'"+p+"'"))x.classList.add('active');});
+  document.getElementById('topbar-title').textContent=TITLES[p];
+  activePage=p;
+  const btn=document.getElementById('top-btn');
+  btn.textContent=p==='presenca'?'+ Nova Semana':p==='comissoes'?'+ Minha Venda':'+ Nova Venda';
+  btn.onclick=p==='presenca'?()=>openModal('week'):p==='comissoes'?()=>openModal('com'):()=>openModal('ades');
+  render(p);
+}
+
+function render(p){
+  if(p==='dashboard')renderDash();
+  else if(p==='mensal')renderMensal();
+  else if(p==='adesionada')renderAdes();
+  else if(p==='linear')renderLin();
+  else if(p==='comissoes')renderCom();
+  else if(p==='presenca')renderPresenca();
+  else if(p==='cadastro')renderCad();
+}
+
+// ═══════════════════════════════ DASHBOARD ═══════════════════════════════════
+function renderDash(){
+  const s=stats();
+  const now=new Date();
+  const anoAtual=now.getFullYear();
+  const mesAtual=String(now.getMonth()+1).padStart(2,'0');
+  const prefixoMes=`${anoAtual}-${mesAtual}`;
+  const ok=r=>r.status!=='Cancelado';
+
+  // Volume anual (ano corrente)
+  const aAno=DB.adesionada.filter(r=>ok(r)&&r.data_contrato?.startsWith(String(anoAtual)));
+  const lAno=DB.linear.filter(r=>ok(r)&&r.data_contrato?.startsWith(String(anoAtual)));
+  const volAno=aAno.reduce((s,r)=>s+r.valor_liq,0)+lAno.reduce((s,r)=>s+r.valor_liq,0);
+
+  // Volume mês atual
+  const aMes=DB.adesionada.filter(r=>ok(r)&&r.data_contrato?.startsWith(prefixoMes));
+  const lMes=DB.linear.filter(r=>ok(r)&&r.data_contrato?.startsWith(prefixoMes));
+  const volMes=aMes.reduce((s,r)=>s+r.valor_liq,0)+lMes.reduce((s,r)=>s+r.valor_liq,0);
+
+  // Clientes
+  document.getElementById('kpi-cli').textContent=s.n;
+  document.getElementById('kpi-cli-a').textContent=DB.adesionada.length;
+  document.getElementById('kpi-cli-l').textContent=DB.linear.length;
+  document.getElementById('kpi-cli-s').textContent=`${DB.adesionada.filter(ok).length} ades. ativas · ${DB.linear.filter(ok).length} lineares ativas`;
+
+  // Volume
+  document.getElementById('kpi-vol').textContent=fmtK(s.tot);
+  document.getElementById('kpi-vol-ano').textContent=fmtK(volAno);
+  document.getElementById('kpi-vol-mes').textContent=volMes?fmtK(volMes):'R$ 0';
+  document.getElementById('kpi-vol-s').innerHTML=`Ades: ${fmtK(s.va)} · Linear: ${fmtK(s.vl)}`;
+
+  // Comissão e Ticket
+  document.getElementById('kpi-com').textContent=fmtK(s.com);
+  document.getElementById('kpi-tk').textContent=fmtK(s.tk);
+  document.getElementById('kpi-com-s').innerHTML=`Ades: ${fmtK(s.ca)} · Lin: ${fmtK(s.cl)}`;
+
+  renderBarVend('total');
+  renderDonut();
+  renderUlt();
+}
+
+function renderBarVend(tipo){
+  const vs=vendedores();const ok=r=>r.status!=='Cancelado';
+  const vals=vs.map(v=>{
+    const a=DB.adesionada.filter(r=>r.vendedor===v&&ok(r)).reduce((s,r)=>s+r.valor_liq,0);
+    const l=DB.linear.filter(r=>r.vendedor===v&&ok(r)).reduce((s,r)=>s+r.valor_liq,0);
+    return{nome:v,val:tipo==='ades'?a:tipo==='linear'?l:a+l};
+  }).sort((a,b)=>b.val-a.val);
+  const mx=Math.max(...vals.map(v=>v.val),1);
+  const colors=['#f97316','#60a5fa','#22c55e','#a78bfa','#fbbf24','#f43f5e'];
+  document.getElementById('bar-vend').innerHTML=vals.map((v,i)=>`<div class="bar-row"><div class="bar-label">${v.nome}</div><div class="bar-track"><div class="bar-fill" style="width:${(v.val/mx*100).toFixed(1)}%;background:${colors[i%colors.length]}"></div></div><div class="bar-val">${fmtK(v.val)}</div></div>`).join('');
+}
+
+function renderDonut(){
+  const all=[...DB.adesionada,...DB.linear];
+  const cnt={};
+  all.forEach(r=>{const s=r.status||'Aguardando';cnt[s]=(cnt[s]||0)+1;});
+  const entries=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const tot=all.length;
+  const cols={Pago:'#22c55e',Pendente:'#eab308',Aguardando:'#60a5fa',Cancelado:'#ef4444'};
+  let s=-Math.PI/2,r=44,cx=55,cy=55,inn=26,paths='';
+  entries.forEach(([st,c])=>{
+    const a=(c/tot)*2*Math.PI;
+    const lg=a>Math.PI?1:0;
+    const x1=cx+r*Math.cos(s),y1=cy+r*Math.sin(s),x2=cx+r*Math.cos(s+a),y2=cy+r*Math.sin(s+a);
+    const xi1=cx+inn*Math.cos(s),yi1=cy+inn*Math.sin(s),xi2=cx+inn*Math.cos(s+a),yi2=cy+inn*Math.sin(s+a);
+    paths+=`<path d="M${xi1} ${yi1} L${x1} ${y1} A${r} ${r} 0 ${lg} 1 ${x2} ${y2} L${xi2} ${yi2} A${inn} ${inn} 0 ${lg} 0 ${xi1} ${yi1}" fill="${cols[st]||'#6b7280'}" opacity=".9"/>`;
+    s+=a;
+  });
+  document.getElementById('donut-svg').innerHTML=paths+`<text x="${cx}" y="${cy-3}" text-anchor="middle" fill="var(--text)" font-size="17" font-weight="700" font-family="Syne">${tot}</text><text x="${cx}" y="${cy+11}" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="DM Mono">vendas</text>`;
+  document.getElementById('donut-leg').innerHTML=entries.map(([st,c])=>`<div class="legend-item"><div class="ldot" style="background:${cols[st]||'#6b7280'}"></div>${st||'—'}<span class="lval">${c} (${(c/tot*100).toFixed(0)}%)</span></div>`).join('');
+}
+
+function renderUlt(){
+  const all=[...DB.adesionada.map(r=>({...r,tipo:'Ades',com:r.com_rs})),...DB.linear.map(r=>({...r,tipo:'Linear',com:r.com_m1+r.com_m2+r.com_m3}))].sort((a,b)=>(b.data_contrato||'').localeCompare(a.data_contrato||'')).slice(0,15);
+  document.getElementById('ult-ct').textContent=`${all.length} mais recentes`;
+  document.querySelector('#tbl-ult tbody').innerHTML=all.map(r=>`<tr><td>${r.vendedor}</td><td>${r.cliente}</td><td><span style="font-size:10px;padding:2px 7px;border-radius:5px;background:${r.tipo==='Ades'?'rgba(249,115,22,.1)':'rgba(167,139,250,.1)'};color:${r.tipo==='Ades'?'var(--accent)':'var(--purple)'}">${r.tipo}</span></td><td>${r.tabela||'—'}</td><td class="mono val-g">${fmt(r.valor_liq)}</td><td class="mono val-o">${r.com?fmt(r.com):'—'}</td><td class="mono">${fmtD(r.data_contrato)}</td><td>${badge(r.status)}</td></tr>`).join('');
+}
+
+// ═══════════════════════════════ MENSAL ══════════════════════════════════════
+function getMonths(){const m=new Set();[...DB.adesionada,...DB.linear].forEach(r=>{if(r.data_contrato)m.add(r.data_contrato.slice(0,7));});return[...m].sort().reverse();}
+const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function fmtMonth(m){const[y,mo]=m.split('-');return MN[+mo-1]+'/'+y;}
+function renderMensal(){
+  const months=getMonths();const ok=r=>r.status!=='Cancelado';const vs=vendedores();
+  document.querySelector('#tbl-men tbody').innerHTML=months.map(m=>{
+    const a=DB.adesionada.filter(r=>ok(r)&&r.data_contrato?.startsWith(m));
+    const l=DB.linear.filter(r=>ok(r)&&r.data_contrato?.startsWith(m));
+    const va=a.reduce((s,r)=>s+r.valor_liq,0),vl=l.reduce((s,r)=>s+r.valor_liq,0);
+    const ca=a.reduce((s,r)=>s+r.com_rs,0),cl=l.reduce((s,r)=>s+(r.com_m1+r.com_m2+r.com_m3),0);
+    return`<tr><td>${fmtMonth(m)}</td><td class="mono">${fmt(va)}</td><td class="mono">${fmt(vl)}</td><td class="mono val-g">${fmt(va+vl)}</td><td class="mono val-o">${fmt(ca+cl)}</td></tr>`;
+  }).join('');
+  let th='<thead><tr><th>Mês</th>';
+  vs.forEach(v=>th+=`<th colspan="3" style="text-align:center;border-left:2px solid var(--border2)">${v}</th>`);
+  th+='</tr><tr><th></th>';
+  vs.forEach(()=>th+='<th style="border-left:2px solid var(--border2)">Ades.</th><th>Linear</th><th>Total</th>');
+  th+='</tr></thead>';
+  let tb='<tbody>';
+  months.forEach(m=>{
+    let row=`<tr><td style="font-family:DM Mono;font-size:12px">${fmtMonth(m)}</td>`;
+    vs.forEach(v=>{
+      const a=DB.adesionada.filter(r=>ok(r)&&r.vendedor===v&&r.data_contrato?.startsWith(m)).reduce((s,r)=>s+r.valor_liq,0);
+      const l=DB.linear.filter(r=>ok(r)&&r.vendedor===v&&r.data_contrato?.startsWith(m)).reduce((s,r)=>s+r.valor_liq,0);
+      row+=`<td class="mono" style="border-left:2px solid var(--border2)">${a?fmt(a):'—'}</td><td class="mono">${l?fmt(l):'—'}</td><td class="mono val-g">${(a+l)?fmt(a+l):'—'}</td>`;
+    });
+    row+='</tr>';tb+=row;
+  });
+  tb+='</tbody>';
+  document.getElementById('men-vend-wrap').innerHTML=`<div class="tbl-wrap"><table>${th}${tb}</table></div>`;
+}
+
+// ═══════════════════════════════ ADESIONADA ═══════════════════════════════════
+function renderAdes(data){
+  const rows=data||DB.adesionada;
+  document.getElementById('a-ct').textContent=`${rows.length} registro(s)`;
+  const vs=document.getElementById('fa-vend');
+  if(vs.children.length<=1)vendedores().forEach(v=>{const o=document.createElement('option');o.textContent=v;vs.appendChild(o);});
+  document.querySelector('#tbl-ades tbody').innerHTML=rows.map(r=>`<tr><td>${r.vendedor}</td><td>${r.cliente}</td><td class="mono" style="font-size:11px">${r.contrato||'—'}</td><td>${r.tabela||'—'}</td><td class="mono">${fmt(r.valor_bruto)}</td><td class="mono val-g">${fmt(r.valor_liq)}</td><td class="mono">${fmtP(r.pct_com)}</td><td class="mono val-o">${fmt(r.com_rs)}</td><td class="mono">${fmtD(r.data_contrato)}</td><td class="mono">${fmtD(r.data_pagamento)}</td><td>${badge(r.status)}</td><td style="font-size:11px;color:var(--text3);max-width:120px;overflow:hidden;text-overflow:ellipsis">${r.obs||''}</td></tr>`).join('');
+}
+function filterAdes(){
+  const t=document.getElementById('fa-txt').value.toLowerCase();
+  const v=document.getElementById('fa-vend').value;
+  const s=document.getElementById('fa-stat').value;
+  renderAdes(DB.adesionada.filter(r=>(!t||r.cliente.toLowerCase().includes(t)||r.vendedor.toLowerCase().includes(t))&&(!v||r.vendedor===v)&&(!s||r.status===s)));
+}
+
+// ═══════════════════════════════ LINEAR ═══════════════════════════════════════
+function renderLin(data){
+  const rows=data||DB.linear;
+  document.getElementById('l-ct').textContent=`${rows.length} registro(s)`;
+  const vs=document.getElementById('fl-vend');
+  if(vs.children.length<=1)vendedores().forEach(v=>{const o=document.createElement('option');o.textContent=v;vs.appendChild(o);});
+  document.querySelector('#tbl-lin tbody').innerHTML=rows.map(r=>`<tr><td>${r.vendedor}</td><td>${r.cliente}</td><td class="mono" style="font-size:11px">${r.contrato||'—'}</td><td>${r.tabela||'—'}</td><td class="mono">${fmt(r.valor_bruto)}</td><td class="mono val-g">${fmt(r.valor_liq)}</td><td class="mono">${fmtP(r.pct_m1)}</td><td class="mono val-o">${r.com_m1?fmt(r.com_m1):'—'}</td><td class="mono">${fmtP(r.pct_m2)}</td><td class="mono val-o">${r.com_m2?fmt(r.com_m2):'—'}</td><td class="mono">${fmtP(r.pct_m3)}</td><td class="mono val-o">${r.com_m3?fmt(r.com_m3):'—'}</td><td class="mono">${fmtD(r.data_contrato)}</td><td>${badge(r.status)}</td><td style="font-size:11px;color:var(--text3);max-width:100px;overflow:hidden;text-overflow:ellipsis">${r.obs||''}</td></tr>`).join('');
+}
+function filterLin(){
+  const t=document.getElementById('fl-txt').value.toLowerCase();
+  const v=document.getElementById('fl-vend').value;
+  const s=document.getElementById('fl-stat').value;
+  renderLin(DB.linear.filter(r=>(!t||r.cliente.toLowerCase().includes(t)||r.vendedor.toLowerCase().includes(t))&&(!v||r.vendedor===v)&&(!s||r.status===s)));
+}
+
+// ═══════════════════════════════ COMISSÕES ════════════════════════════════════
+function renderCom(){
+  // Recebimentos bars
+  const recv=DB.recebimentos.filter(r=>r.total>0||r.mes.includes('abr')||r.mes.includes('mai')||r.mes.includes('jun'));
+  const max=Math.max(...DB.recebimentos.map(r=>r.total),1);
+  document.getElementById('recv-bars').innerHTML=DB.recebimentos.map(r=>`<div class="recv-bar"><div class="recv-month">${r.mes}</div><div class="recv-track"><div class="recv-fill" style="width:${(r.total/max*100).toFixed(1)}%"></div></div><div class="recv-val">${r.total?fmt(r.total):'—'}</div><div class="recv-count">${r.parcelas?r.parcelas+' parc.':''}</div></div>`).join('');
+  // Minhas vendas
+  document.querySelector('#tbl-com tbody').innerHTML=DB.minhasVendas.map(r=>`<tr><td class="mono">${r.n}</td><td>${r.cliente}</td><td class="mono">${fmtD(r.data)}</td><td class="mono">${fmt(r.bruto)}</td><td class="mono val-g">${fmt(r.liq)}</td><td class="mono val-o">${r.com?fmt(r.com):'—'}</td><td class="mono">${fmtP(r.p1)}</td><td class="mono">${fmtP(r.p2)}</td><td class="mono">${fmtP(r.p3)}</td><td>${badge(r.status)}</td></tr>`).join('');
+  // Parcelas
+  document.querySelector('#tbl-parc tbody').innerHTML=DB.parcelas.map(r=>`<tr><td class="mono" style="color:var(--accent)">${r.mes}</td><td>${r.cliente}</td><td class="mono val-o">${r.valor?fmt(r.valor):'—'}</td><td><span style="font-size:11px;color:var(--text3)">${r.parcela}</span></td><td class="mono">${r.mes_venda}</td><td class="mono">${r.com_total?fmt(r.com_total):'—'}</td></tr>`).join('');
+}
+
+// ═══════════════════════════════ PRESENÇA ════════════════════════════════════
+let presMonth=Object.keys(DB.presenca)[0];
+let resumoVisible=true;
+
+function renderPresenca(){
+  const months=Object.keys(DB.presenca);
+  document.getElementById('month-tabs').innerHTML=months.map(m=>`<button class="mtab${m===presMonth?' active':''}" onclick="selectPresMonth('${m}')">${m.split('/')[0]}</button>`).join('');
+  renderPresMonth();
+  renderResumoMes();
+}
+
+function selectPresMonth(m){
+  presMonth=m;
+  document.querySelectorAll('.mtab').forEach(t=>{t.classList.toggle('active',t.textContent===m.split('/')[0]);});
+  renderPresMonth();
+  renderResumoMes();
+}
+
+function toggleResumo(){
+  resumoVisible=!resumoVisible;
+  document.getElementById('resumo-mes-body').style.display=resumoVisible?'':'none';
+  document.getElementById('resumo-toggle-label').textContent=resumoVisible?'▲ Ocultar':'▼ Mostrar';
+}
+
+/* ── RESUMO MENSAL ────────────────────────────────────────────────────────── */
+function classifyPres(v){
+  if(!v||!v.trim()) return 'e';
+  const n=v.toUpperCase().trim();
+  if(n.startsWith('PRESENTE')||n.startsWith('PRESEN')) return 'p';
+  if(n.startsWith('FALTA')) return 'f';
+  if(n==='FERIADO') return 'h';
+  if(n==='PALESTRA'||n.startsWith('TREINAMENTO')) return 't';
+  return 'p'; // qualquer outro texto assume presente
+}
+const classMark={'p':'✓','f':'✗','h':'F','t':'T','e':'·'};
+const classLabel={'p':'Presente','f':'Falta','h':'Feriado','t':'Trein./Palest.','e':'—'};
+
+function renderResumoMes(){
+  const month=DB.presenca[presMonth];
+  document.getElementById('resumo-mes-title').textContent=`Resumo — ${presMonth}`;
+  if(!month||!month.semanas.length){
+    document.getElementById('tbl-resumo-head').innerHTML='';
+    document.getElementById('tbl-resumo-body').innerHTML=`<tr><td colspan="99" style="padding:24px;text-align:center;color:var(--text3);font-size:12px">Sem dados de presença para este mês.</td></tr>`;
+    return;
+  }
+
+  // Collect all days and all members across all weeks
+  const allDays=[]; // [{label, weekIdx, dayIdx, isWeekend}]
+  const allMembers=new Set();
+  month.semanas.forEach((sem,si)=>{
+    sem.dias.forEach((d,di)=>{
+      const lower=d.toLowerCase();
+      const isWE=lower.startsWith('sáb')||lower.startsWith('sab')||lower.startsWith('dom');
+      allDays.push({label:d, si, di, isWE});
+    });
+    Object.keys(sem.membros).forEach(m=>allMembers.add(m));
+  });
+  const members=[...allMembers].sort();
+
+  // Build lookup: member → [{si,di,cls}]
+  function getVal(m,si,di){
+    const sem=month.semanas[si];
+    return (sem?.membros[m]||[])[di]||'';
+  }
+
+  // Header: name col + one col per day + totals
+  const headDays=allDays.map(({label,isWE})=>`<th class="rm-day${isWE?' weekend':''}">${label.replace(/^(seg|ter|qua|qui|sex|sáb|dom)\s/i,m=>m[0].toUpperCase()+m.slice(1))}</th>`).join('');
+  document.getElementById('tbl-resumo-head').innerHTML=`<tr>
+    <th style="padding:6px 14px;text-align:left;font-size:10px;font-family:DM Mono,monospace;color:var(--text3);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);background:var(--surface2)">Colaborador</th>
+    ${headDays}
+    <th class="rm-hd-stat" style="background:var(--surface2);border-bottom:1px solid var(--border)">Pres.</th>
+    <th class="rm-hd-stat" style="background:var(--surface2);border-bottom:1px solid var(--border)">Faltas</th>
+    <th class="rm-hd-stat" style="background:var(--surface2);border-bottom:1px solid var(--border)">Outros</th>
+    <th class="rm-hd-stat" style="background:var(--surface2);border-bottom:1px solid var(--border);color:var(--accent)">% Freq.</th>
+  </tr>`;
+
+  // Rows
+  const bodyRows=members.map(m=>{
+    let pCount=0, fCount=0, hCount=0, tCount=0, total=0;
+    const cells=allDays.map(({si,di,isWE})=>{
+      const v=getVal(m,si,di);
+      const cls=classifyPres(v);
+      if(cls==='p'){pCount++;total++;}
+      else if(cls==='f'){fCount++;total++;}
+      else if(cls==='h'){hCount++;total++;}
+      else if(cls==='t'){tCount++;total++;}
+      const dotColors={'p':'var(--green)','f':'var(--red)','h':'var(--purple)','t':'var(--blue)','e':'var(--text3)'};
+      const mark=cls==='e'?'·':(cls==='p'?'✓':cls==='f'?'✗':cls==='h'?'F':'T');
+      return`<td class="rm-cell${isWE?' weekend':''} ${cls}" style="${isWE?'background:var(--surface3);':''}" title="${v||'—'}">${mark}</td>`;
+    }).join('');
+    const working=pCount+fCount; // days that "counted" (excl feriado/outros)
+    const pct=working>0?Math.round(pCount/working*100):pCount>0?100:0;
+    const pctColor=pct>=90?'var(--green)':pct>=70?'var(--yellow)':'var(--red)';
+    const outros=hCount+tCount;
+    return`<tr style="border-bottom:1px solid var(--border)">
+      <td class="rm-name">${m}</td>
+      ${cells}
+      <td class="rm-total" style="color:var(--green)">${pCount}</td>
+      <td class="rm-total" style="color:var(--red)">${fCount}</td>
+      <td class="rm-total" style="color:var(--purple)">${outros}</td>
+      <td class="rm-pct" style="color:${pctColor}">${working?pct+'%':'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // Footer totals row
+  const footCells=allDays.map(({si,di})=>{
+    const vals=members.map(m=>classifyPres(getVal(m,si,di)));
+    const pres=vals.filter(c=>c==='p').length;
+    const tot=members.length;
+    const pct=tot?Math.round(pres/tot*100):0;
+    const col=pct>=90?'var(--green)':pct>=70?'var(--yellow)':'var(--red)';
+    return`<td style="text-align:center;padding:5px 3px;font-size:10px;font-family:DM Mono,monospace;color:${col};border-right:1px solid var(--border);background:var(--surface2)">${pres}/${tot}</td>`;
+  }).join('');
+  const footerRow=`<tr style="border-top:2px solid var(--border2)">
+    <td class="rm-name" style="background:var(--surface2);color:var(--text3);font-size:11px">Total/Dia</td>
+    ${footCells}
+    <td colspan="4" style="background:var(--surface2)"></td>
+  </tr>`;
+
+  document.getElementById('tbl-resumo-body').innerHTML=bodyRows+footerRow;
+}
+
+/* ── SEMANAS ────────────────────────────────────────────────────────────── */
+const DIAS_SEMANA=['seg','ter','qua','qui','sex','sáb'];
+function renderPresMonth(){
+  const month=DB.presenca[presMonth];
+  if(!month){document.getElementById('presenca-content').innerHTML='<div style="padding:40px;text-align:center;color:var(--text3)">Sem dados para este mês.</div>';return;}
+  document.getElementById('presenca-content').innerHTML=month.semanas.map((sem,si)=>{
+    const members=Object.keys(sem.membros);
+    // Build a canonical 6-slot header (seg–sáb), matching existing dias by prefix
+    const slots=DIAS_SEMANA.map(dn=>{
+      const idx=sem.dias.findIndex(d=>d.toLowerCase().startsWith(dn));
+      return{label: idx>=0 ? sem.dias[idx] : dn, di: idx};
+    });
+    const dayHd=slots.map(s=>`<th class="day-hd" style="text-align:center;min-width:88px${s.di<0?';color:var(--text3);opacity:.4':''}">${s.label}</th>`).join('');
+    const rows=members.map(m=>{
+      const cells=slots.map(s=>{
+        if(s.di<0) return`<td style="background:var(--surface3);border-right:1px solid var(--border)"></td>`;
+        const val=(sem.membros[m]||[])[s.di]||'';
+        return`<td style="text-align:center;padding:6px 4px;border-right:1px solid var(--border);cursor:pointer" onclick="togglePresenca('${presMonth}',${si},'${m.replace(/'/g,"\\'")}',${s.di})" title="Clique para alternar">${badge(val)}</td>`;
+      }).join('');
+      return`<tr class="prow"><td style="padding:8px 14px;font-weight:500;font-size:12px;border-right:1px solid var(--border);white-space:nowrap">${m}</td>${cells}</tr>`;
+    }).join('');
+    return`<div class="week-block"><div class="week-hd"><span class="week-title">Semana ${si+1}: ${sem.titulo}</span><button class="btn btn-g" style="font-size:11px;padding:4px 9px" onclick="addMemberToWeek('${presMonth}',${si})">+ Pessoa</button></div><div class="tbl-wrap"><table><thead><tr><th style="min-width:110px">Colaborador</th>${dayHd}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+
+function togglePresenca(mes,sIdx,membro,dIdx){
+  const sem=DB.presenca[mes].semanas[sIdx];
+  if(!sem.membros[membro])sem.membros[membro]=sem.dias.map(()=>'');
+  const cur=(sem.membros[membro][dIdx]||'').toUpperCase();
+  const cycle=['','PRESENTE','FALTA','FERIADO'];
+  const idx=cycle.indexOf(cur);
+  sem.membros[membro][dIdx]=cycle[(idx+1)%cycle.length];
+  renderPresMonth();
+  renderResumoMes();
+}
+
+function addMemberToWeek(mes,sIdx){
+  const name=prompt('Nome do colaborador:');
+  if(!name||!name.trim())return;
+  const sem=DB.presenca[mes].semanas[sIdx];
+  if(!sem.membros[name.trim()])sem.membros[name.trim()]=sem.dias.map(()=>'');
+  renderPresMonth();
+  renderResumoMes();
+  toast('✓ Colaborador adicionado!');
+}
+
+// ═══════════════════════════════ CADASTRO ════════════════════════════════════
+function renderCad(){
+  document.querySelector('#tbl-vend tbody').innerHTML=DB.vendedores.map(v=>`<tr><td>${v.nome}</td><td>${v.supervisor||'—'}</td><td class="mono">${fmtP(v.pct_ades)}</td><td class="mono">${fmtP(v.pct_lin)}</td></tr>`).join('');
+  document.querySelector('#tbl-tab tbody').innerHTML=DB.tabelas.map(t=>`<tr><td>${t.nome}</td><td class="mono val-o">${fmtP(t.pct)}</td></tr>`).join('');
+  document.querySelector('#tbl-sup tbody').innerHTML=DB.supervisores.map(s=>`<tr><td>${s.nome}</td><td class="mono">${fmtP(s.pct_ades)}</td><td class="mono">${fmtP(s.pct_lin)}</td></tr>`).join('');
+  document.querySelector('#tbl-stat tbody').innerHTML=DB.statusList.map(s=>`<tr>
+    <td><span class="badge" style="background:${s.cor}22;color:${s.cor}"><span style="width:6px;height:6px;border-radius:50%;background:${s.cor};display:inline-block;margin-right:4px"></span>${s.nome}</span></td>
+    <td><span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:${s.cor};vertical-align:middle"></span> <span class="mono" style="font-size:11px">${s.cor}</span></td>
+    <td style="font-size:12px;color:var(--text2)">${s.desc||'—'}</td>
+  </tr>`).join('');
+}
+
+function getStatusOpts(){return DB.statusList.map(s=>`<option value="${s.nome}">${s.nome}</option>`).join('');}
+
+// ═══════════════════════════════ MODAL ═══════════════════════════════════════
+let modalType='ades';
+function openModal(type='ades'){
+  modalType=type;
+  const vOpts=vendedores().map(v=>`<option>${v}</option>`).join('');
+  const tOpts=DB.tabelas.map(t=>`<option>${t.nome}</option>`).join('');
+  const statusOpts=getStatusOpts();
+  let title,sub,form;
+
+  if(type==='ades'){
+    title='Nova Venda Adesionada';sub='Preencha os dados para registrar';
+    form=`<div class="fg"><label class="flabel">Vendedor</label><select class="finput" id="f-vend"><option value="">Selecione…</option>${vOpts}</select></div>
+    <div class="fg"><label class="flabel">Cliente</label><input class="finput" id="f-cli" placeholder="Nome completo"></div>
+    <div class="fg"><label class="flabel">Telefone</label><input class="finput" id="f-tel"></div>
+    <div class="fg"><label class="flabel">Nº Contrato</label><input class="finput" id="f-cont"></div>
+    <div class="fg"><label class="flabel">Tabela/Plano</label><select class="finput" id="f-tab" onchange="autoPct()"><option value="">Selecione…</option>${tOpts}</select></div>
+    <div class="fg"><label class="flabel">Valor Bruto (R$)</label><input class="finput" id="f-bruto" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">Valor Líquido (R$)</label><input class="finput" id="f-liq" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">% Comissão</label><input class="finput" id="f-pct" type="number" step="0.001" placeholder="ex: 0.006"></div>
+    <div class="fg"><label class="flabel">Data Contrato</label><input class="finput" id="f-dcon" type="date"></div>
+    <div class="fg"><label class="flabel">Data Pagamento</label><input class="finput" id="f-dpag" type="date"></div>
+    <div class="fg"><label class="flabel">Status</label><select class="finput" id="f-stat">${statusOpts}</select></div>
+    <div class="fg"><label class="flabel">Observações</label><input class="finput" id="f-obs"></div>`;
+  } else if(type==='lin'){
+    title='Nova Venda Linear';sub='Preencha os dados para registrar';
+    form=`<div class="fg"><label class="flabel">Vendedor</label><select class="finput" id="f-vend"><option value="">Selecione…</option>${vOpts}</select></div>
+    <div class="fg"><label class="flabel">Cliente</label><input class="finput" id="f-cli" placeholder="Nome completo"></div>
+    <div class="fg"><label class="flabel">Telefone</label><input class="finput" id="f-tel"></div>
+    <div class="fg"><label class="flabel">Nº Contrato</label><input class="finput" id="f-cont"></div>
+    <div class="fg"><label class="flabel">Tabela/Plano</label><select class="finput" id="f-tab"><option value="">Selecione…</option>${tOpts}</select></div>
+    <div class="fg"><label class="flabel">Valor Bruto (R$)</label><input class="finput" id="f-bruto" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">Valor Líquido (R$)</label><input class="finput" id="f-liq" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">% Mês 1</label><input class="finput" id="f-p1" type="number" step="0.001" placeholder="0.005"></div>
+    <div class="fg"><label class="flabel">% Mês 2</label><input class="finput" id="f-p2" type="number" step="0.001" placeholder="0.003"></div>
+    <div class="fg"><label class="flabel">% Mês 3</label><input class="finput" id="f-p3" type="number" step="0.001" placeholder="0.0015"></div>
+    <div class="fg"><label class="flabel">Data Contrato</label><input class="finput" id="f-dcon" type="date"></div>
+    <div class="fg"><label class="flabel">Data Pagamento</label><input class="finput" id="f-dpag" type="date"></div>
+    <div class="fg"><label class="flabel">Status</label><select class="finput" id="f-stat">${statusOpts}</select></div>
+    <div class="fg full"><label class="flabel">Observações</label><input class="finput" id="f-obs"></div>`;
+  } else if(type==='com'){
+    title='Registrar Minha Venda';sub='Adicionar ao controle de comissões';
+    form=`<div class="fg"><label class="flabel">Cliente</label><input class="finput" id="f-cli" placeholder="Nome do cliente"></div>
+    <div class="fg"><label class="flabel">Data da Venda</label><input class="finput" id="f-data" type="date"></div>
+    <div class="fg"><label class="flabel">Carta Bruta (R$)</label><input class="finput" id="f-bruto" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">Carta Líquida (R$)</label><input class="finput" id="f-liq" type="number" step="0.01"></div>
+    <div class="fg"><label class="flabel">% Mês 1</label><input class="finput" id="f-p1" type="number" step="0.001" placeholder="0.005"></div>
+    <div class="fg"><label class="flabel">% Mês 2</label><input class="finput" id="f-p2" type="number" step="0.001" placeholder="0.003"></div>
+    <div class="fg"><label class="flabel">% Mês 3</label><input class="finput" id="f-p3" type="number" step="0.001" placeholder="0.0015"></div>
+    <div class="fg"><label class="flabel">Status</label><select class="finput" id="f-stat"><option>PENDENTE</option><option>OK</option></select></div>`;
+  } else if(type==='vend'){
+    title='Novo Vendedor';sub='Adicionar ao cadastro';
+    form=`<div class="fg"><label class="flabel">Nome</label><input class="finput" id="f-nome" placeholder="Nome completo"></div>
+    <div class="fg"><label class="flabel">Supervisor</label><input class="finput" id="f-sup" placeholder="Nome do supervisor"></div>
+    <div class="fg"><label class="flabel">% Com. Adesionada</label><input class="finput" id="f-pa" type="number" step="0.001"></div>
+    <div class="fg"><label class="flabel">% Com. Linear</label><input class="finput" id="f-pl" type="number" step="0.001"></div>`;
+  } else if(type==='stat'){
+    title='Novo Status';sub='Adicionar status de venda ao cadastro';
+    form=`<div class="fg full"><label class="flabel">Nome do Status</label><input class="finput" id="f-snome" placeholder="ex: Em Análise"></div>
+    <div class="fg"><label class="flabel">Cor</label><input class="finput" id="f-scor" type="color" value="#60a5fa" style="height:40px;padding:4px;cursor:pointer"></div>
+    <div class="fg"><label class="flabel">Descrição</label><input class="finput" id="f-sdesc" placeholder="Descrição breve"></div>`;
+  } else if(type==='tab'){
+    title='Nova Tabela / Plano';sub='Adicionar tabela ao cadastro';
+    form=`<div class="fg full"><label class="flabel">Nome da Tabela</label><input class="finput" id="f-tnome" placeholder="ex: VIP 7 C/0"></div>
+    <div class="fg full"><label class="flabel">% Comissão (decimal)</label><input class="finput" id="f-tpct" type="number" step="0.001" placeholder="ex: 0.006 = 0,6%"></div>`;
+  } else if(type==='sup'){
+    title='Novo Supervisor';sub='Adicionar supervisor ao cadastro';
+    form=`<div class="fg full"><label class="flabel">Nome</label><input class="finput" id="f-supnome" placeholder="Nome completo"></div>
+    <div class="fg"><label class="flabel">% Com. Adesionada</label><input class="finput" id="f-supa" type="number" step="0.001"></div>
+    <div class="fg"><label class="flabel">% Com. Linear</label><input class="finput" id="f-supl" type="number" step="0.001"></div>`;
+  } else if(type==='week'){
+    title='Nova Semana de Presença';sub='Crie uma semana manualmente';
+    const mOpts=Object.keys(DB.presenca).map(m=>`<option>${m}</option>`).join('');
+    form=`<div class="fg full"><label class="flabel">Mês</label><select class="finput" id="f-mes">${mOpts}<option value="__novo__">+ Criar novo mês…</option></select></div>
+    <div class="fg full"><label class="flabel">Título da Semana (ex: 12 a 17/05)</label><input class="finput" id="f-wtit" placeholder="ex: 12 a 17/05"></div>
+    <div class="fg full"><label class="flabel">Dias (separados por vírgula)</label><input class="finput" id="f-wdias" placeholder="seg 12/05, ter 13/05, qua 14/05, qui 15/05, sex 16/05, sáb 17/05"></div>
+    <div class="fg full"><label class="flabel">Colaboradores (separados por vírgula)</label><input class="finput" id="f-wmem" value="Beatriz, Rafael, Isaac" placeholder="Beatriz, Rafael, Isaac"></div>`;
+  } else if(type==='pres'){
+    title='Registrar Presença Avulsa';sub='Marcar presença para uma data específica';
+    const mOpts=Object.keys(DB.presenca).map(m=>`<option>${m}</option>`).join('');
+    form=`<div class="fg"><label class="flabel">Mês</label><select class="finput" id="f-mes">${mOpts}</select></div>
+    <div class="fg"><label class="flabel">Colaborador</label><input class="finput" id="f-membro" placeholder="Nome do colaborador"></div>
+    <div class="fg"><label class="flabel">Semana (índice, ex: 0 para a 1ª)</label><input class="finput" id="f-sidx" type="number" value="0" min="0"></div>
+    <div class="fg"><label class="flabel">Dia (índice: 0=seg, 1=ter…)</label><input class="finput" id="f-didx" type="number" value="0" min="0"></div>
+    <div class="fg full"><label class="flabel">Status</label><select class="finput" id="f-pstat"><option>PRESENTE</option><option>FALTA</option><option>FERIADO</option><option>Palestra</option><option>Treinamento</option><option value=""> </option></select></div>`;
+  }
+
+  document.getElementById('m-title').textContent=title;
+  document.getElementById('m-sub').textContent=sub||'';
+  document.getElementById('m-form').innerHTML=form||'';
+  document.getElementById('overlay').classList.add('open');
+}
+
+function autoPct(){
+  const t=DB.tabelas.find(t=>t.nome===document.getElementById('f-tab')?.value);
+  if(t&&document.getElementById('f-pct'))document.getElementById('f-pct').value=t.pct;
+}
+
+function closeModal(e){if(e&&e.target!==document.getElementById('overlay'))return;document.getElementById('overlay').classList.remove('open');}
+
+function saveModal(){
+  const g=id=>document.getElementById(id)?.value||'';
+  const gn=id=>parseFloat(document.getElementById(id)?.value)||0;
+
+  if(modalType==='ades'){
+    const liq=gn('f-liq'),pct=gn('f-pct');
+    DB.adesionada.push({vendedor:g('f-vend'),cliente:g('f-cli'),telefone:g('f-tel'),contrato:g('f-cont'),data_contrato:g('f-dcon'),data_pagamento:g('f-dpag'),tabela:g('f-tab'),valor_bruto:gn('f-bruto'),valor_liq:liq,pct_com:pct,com_rs:liq*pct,status:g('f-stat'),obs:g('f-obs')});
+  } else if(modalType==='lin'){
+    const liq=gn('f-liq'),p1=gn('f-p1'),p2=gn('f-p2'),p3=gn('f-p3');
+    DB.linear.push({vendedor:g('f-vend'),cliente:g('f-cli'),telefone:g('f-tel'),contrato:g('f-cont'),data_contrato:g('f-dcon'),data_pagamento:g('f-dpag'),tabela:g('f-tab'),valor_bruto:gn('f-bruto'),valor_liq:liq,pct_m1:p1,com_m1:liq*p1,pct_m2:p2,com_m2:liq*p2,pct_m3:p3,com_m3:liq*p3,status:g('f-stat'),obs:g('f-obs')});
+  } else if(modalType==='com'){
+    const liq=gn('f-liq'),p1=gn('f-p1'),p2=gn('f-p2'),p3=gn('f-p3');
+    DB.minhasVendas.push({n:DB.minhasVendas.length+1,cliente:g('f-cli'),data:g('f-data'),bruto:gn('f-bruto'),liq,com:liq*(p1+p2+p3),p1,p2,p3,status:g('f-stat')});
+  } else if(modalType==='vend'){
+    DB.vendedores.push({nome:g('f-nome'),supervisor:g('f-sup'),pct_ades:gn('f-pa'),pct_lin:gn('f-pl')});
+  } else if(modalType==='stat'){
+    const nome=g('f-snome').trim();
+    if(!nome)return;
+    DB.statusList.push({nome,cor:g('f-scor')||'#60a5fa',desc:g('f-sdesc')});
+  } else if(modalType==='tab'){
+    const nome=g('f-tnome').trim();
+    if(!nome)return;
+    DB.tabelas.push({nome,pct:gn('f-tpct')});
+  } else if(modalType==='sup'){
+    const nome=g('f-supnome').trim();
+    if(!nome)return;
+    DB.supervisores.push({nome,pct_ades:gn('f-supa'),pct_lin:gn('f-supl')});
+  } else if(modalType==='week'){
+    let mes=g('f-mes');
+    if(mes==='__novo__'){mes=prompt('Nome do mês (ex: Maio/2026):');if(!mes)return;}
+    if(!DB.presenca[mes])DB.presenca[mes]={titulo:mes,semanas:[]};
+    const dias=g('f-wdias').split(',').map(s=>s.trim()).filter(Boolean);
+    const mems=g('f-wmem').split(',').map(s=>s.trim()).filter(Boolean);
+    const membros={};mems.forEach(m=>{membros[m]=dias.map(()=>'');});
+    DB.presenca[mes].semanas.push({titulo:g('f-wtit'),dias,membros});
+    presMonth=mes;
+  } else if(modalType==='pres'){
+    const mes=g('f-mes'),membro=g('f-membro'),sidx=parseInt(g('f-sidx'))||0,didx=parseInt(g('f-didx'))||0,pstat=g('f-pstat');
+    const sem=DB.presenca[mes]?.semanas[sidx];
+    if(sem){if(!sem.membros[membro])sem.membros[membro]=sem.dias.map(()=>'');sem.membros[membro][didx]=pstat;}
+    presMonth=mes;
+  }
+  document.getElementById('overlay').classList.remove('open');
+  toast('✓ Salvo com sucesso!');
+  render(activePage);
+  if(activePage==='presenca'){renderResumoMes();}
+}
+}
+
+// ═══════════════════════════════ THEME ═══════════════════════════════════════
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-label').textContent=isDark?'Modo Escuro':'Modo Claro';
+  const icon=document.getElementById('theme-icon');
+  icon.innerHTML=isDark
+    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+// ═══════════════════════════════ TOAST ═══════════════════════════════════════
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ═══════════════════════════════ INIT ════════════════════════════════════════
+renderDash();
+</script>
+</body>
+</html>
